@@ -27,7 +27,7 @@ El flujo cubre desde la ingesta cruda y controles de calidad hasta una capa anal
 | `mart.comprasentidad` | Gasto total por entidad contratante |
 | `mart.ticketpromedio` | Monto promedio por orden electrónica con `CAST` a `DECIMAL(18,2)` |
 
-## Dashboard en Power BI (25/12/2026)
+## Dashboard en Power BI 
 
 - **Archivo:** `bi/compras_publicas_perucompras.pbix`
 - **Título e identidad:** *Tablero de Control Compras Públicas Perú Compras* con escudo del Perú en formato PNG.
@@ -36,7 +36,9 @@ El flujo cubre desde la ingesta cruda y controles de calidad hasta una capa anal
 - **Paleta institucional:** fondo `#F4F6F9`, tarjetas `#FFFFFF`, azul institucional `#1B365D` y naranja apagado `#D97736` para alertas.
 - **Formato numérico:** separador de miles, 2 decimales para montos y 0 decimales para conteos.
 
-## Automatización con SQL Server Agent (25/12/2026)
+![Dashboard de compras públicas](bi/dashboard.png)
+
+## Automatización con SQL Server Agent 
 
 - **Servicio:** SQL Server Agent habilitado en modo **Automático**.
 - **Trabajo (Job):** `CargaStagingPeruCompras` (base de datos `ComprasPublicas`).
@@ -44,6 +46,6 @@ El flujo cubre desde la ingesta cruda y controles de calidad hasta una capa anal
 - **Paso 2 (`PasoTransformacionDW`):** carga incremental del esquema estrella mediante 4 `INSERT ... WHERE NOT EXISTS` en orden referencial (`dw.dim_proveedor`, `dw.dim_entidad`, `dw.dim_tiempo` con `SET LANGUAGE SPANISH` y `dw.fact_ordenes`).
 - **Programación (`DiarioPeruCompras`):** ejecución diaria a las 8:00 a. m., sin fecha de finalización.
 
-## Validación de la carga incremental (25/12/2026)
+## Validación de la carga incremental 
 
 - Ejecución de prueba completada con éxito de extremo a extremo: `stg.ReporteBienes` pasó de **42,264** a **48,815** filas (6,551 órdenes nuevas sin duplicados), el esquema `dw` se actualizó incrementalmente y Power BI reflejó automáticamente los datos de **noviembre**.
