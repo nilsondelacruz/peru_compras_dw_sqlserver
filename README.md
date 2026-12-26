@@ -36,7 +36,7 @@ El flujo cubre desde la ingesta cruda y controles de calidad hasta una capa anal
 - **Paleta institucional:** fondo `#F4F6F9`, tarjetas `#FFFFFF`, azul institucional `#1B365D` y naranja apagado `#D97736` para alertas.
 - **Formato numérico:** separador de miles, 2 decimales para montos y 0 decimales para conteos.
 
-![Dashboard de compras públicas](bi/dashboard.png)
+![Dashboard de compras públicas](BI/Dashboard.png)
 
 ## Automatización con SQL Server Agent 
 
