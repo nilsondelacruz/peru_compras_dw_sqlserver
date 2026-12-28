@@ -7,29 +7,29 @@ El flujo cubre desde la ingesta cruda y controles de calidad hasta una capa anal
 
 ## Estructura del proyecto
 
-- `data/` — Archivos CSV de órdenes electrónicas de Perú Compras (`data/raw/`).
+- `data/` — Archivos CSV mensuales de órdenes electrónicas de Perú Compras, de mayo a noviembre de 2026 (`data/raw/ReportePCBienes202605.csv` a `data/raw/ReportePCBienes202611.csv`).
 - `sql/` — Scripts T-SQL de staging, validaciones de calidad, modelo estrella `dw` y vistas `mart`.
-- `bi/` — Tablero ejecutivo de Power BI Desktop (`bi/compras_publicas_perucompras.pbix`).
+- `BI/` — Tablero ejecutivo de Power BI Desktop (`BI/DW_Compras_Publicas.pbix`) y captura del tablero (`BI/Dashboard.png`).
 
 ## Scripts (orden de ejecución)
 
-1. `01_crear_bases_y_staging.sql` — Crea la base de datos `ComprasPublicas`, el esquema `stg` y carga el CSV crudo de Perú Compras.
-2. `02_validaciones_calidad.sql` — Ejecuta validaciones de calidad de datos sobre staging (tipos de datos, conteo de nulos y duplicados).
-3. `03_dw_esquema_estrella_y_carga.sql` — Crea las dimensiones `dim_proveedor`, `dim_entidad`, `dim_tiempo` y la tabla de hechos `fact_ordenes` en el esquema `dw`, junto con su población y validación de totales.
-4. `04_vistas_mart_kpis.sql` — Crea el esquema `mart` y las vistas analíticas de KPIs.
+1. `sql/01CrearBaseyStagin.sql` — Crea la base de datos `compraspublicas` y los esquemas `stg`, `dw` y `mart`. Crea la tabla `stg.ReporteBienes` y carga mediante `BULK INSERT`, a través de la vista `stg.vw_ReporteBienes_Raw`, los CSV de mayo a octubre de 2026, registrando el mes de origen en `ARCHIVO_ORIGEN`.
+2. `sql/02ValidacionesCalidadstg.sql` — Revisa los tipos de datos de `stg.ReporteBienes`, cuenta los nulos de `SUB_TOTAL`, `IGV` y `TOTAL`, y detecta duplicados por `ORDEN_ELECTRÓNICA`.
+3. `sql/03CreaDimensionesyHechossql.sql` — Crea y carga las dimensiones `dim_proveedor`, `dim_entidad` y `dim_tiempo`, y la tabla de hechos `fact_ordenes`, en el esquema `dw`.
+4. `sql/04.VistasMartKPIS.sql` — Crea el esquema `mart` si no existe y define las vistas analíticas de KPIs.
 
 ## Vistas del esquema mart
 
 | Vista | Descripción |
 | --- | --- |
-| `mart.ventas_por_mes` | Compras mensuales agrupadas por año y mes, suma de `TOTAL` |
+| `mart.ventaspormes` | Compras mensuales agrupadas por año y mes, suma de `TOTAL` |
 | `mart.rankingproveedores` | Proveedores rankeados por monto total de compra con `ROW_NUMBER` |
 | `mart.comprasentidad` | Gasto total por entidad contratante |
 | `mart.ticketpromedio` | Monto promedio por orden electrónica con `CAST` a `DECIMAL(18,2)` |
 
 ## Dashboard en Power BI 
 
-- **Archivo:** `bi/compras_publicas_perucompras.pbix`
+- **Archivo:** `BI/DW_Compras_Publicas.pbix`
 - **Título e identidad:** *Tablero de Control Compras Públicas Perú Compras* con escudo del Perú en formato PNG.
 - **KPIs principales (5 tarjetas):** Gasto total, Gasto orden máxima, Gasto orden mínima, N.º de órdenes y Ticket promedio.
 - **Visualizaciones y filtros:** evolución mensual ordenada cronológicamente mediante **Ordenar por columna `MES`** en `dw.dim_tiempo`, histograma de montos, gráfico circular (torta) de 2 categorías, ranking de proveedores, gasto por entidad y filtro interactivo de mes.
